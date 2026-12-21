@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060309" />
+  <title>DR OMNIA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060309;
+      background-image: radial-gradient(ellipse 85% 75% at 50% 48%, #150716 0%, #0b040e 52%, #060309 100%);
+      touch-action: manipulation;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Stage 2 Royal Reveal Overlay */
+    #reveal {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 16px) 20px env(safe-area-inset-bottom, 16px);
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 1.15s;
+      will-change: opacity;
+    }
+
+    #reveal.active {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    }
+
+    /* Centered vertical royal composition */
+    .royal-composition {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      width: min(94vw, 680px);
+      transform: translate3d(0, 14px, 0) scale(0.94);
+      transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+
+    #reveal.active .royal-composition {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Soft unifying radial royal glow behind the reveal */
+    .royal-composition::before {
+      content: "";
+      position: absolute;
+      inset: -26% -22%;
+      background:
+        radial-gradient(ellipse 58% 52% at 50% 48%, rgba(235, 188, 122, 0.14) 0%, rgba(190, 56, 98, 0.10) 42%, rgba(6, 3, 9, 0) 74%);
+      filter: blur(22px);
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.6s ease 0.25s;
+    }
+
+    #reveal.active .royal-composition::before {
+      opacity: 1;
+    }
+
+    /* Name + Inline Heart Block */
+    .name-emblem {
+      position: relative;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translate3d(0, 16px, 0) scale(0.92);
+      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+                  transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+      will-change: transform, opacity;
+    }
+
+    #reveal.active .name-emblem {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .royal-arabic {
+      font-family: 'Amiri', 'Geeza Pro', 'Traditional Arabic', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(2.15rem, 8.8vw, 3.25rem);
+      line-height: 1.35;
+      letter-spacing: 0;
+      margin-bottom: clamp(6px, 1.2vh, 12px);
+      white-space: nowrap;
+      color: #f6dca8;
+      background-image: linear-gradient(
+        112deg,
+        #b88946 0%,
+        #e8c78a 18%,
+        #fff7e5 31%,
+        #d8a861 44%,
+        #f5deb0 56%,
+        #fff9ec 66%,
+        #c9954c 80%,
+        #f2d59b 100%
+      );
+      background-size: 240% 100%;
+      background-position: 0% 50%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter:
+        drop-shadow(0 0 10px rgba(255, 224, 170, 0.38))
+        drop-shadow(0 0 28px rgba(224, 118, 148, 0.36))
+        drop-shadow(0 10px 26px rgba(0, 0, 0, 0.72));
+      animation: goldShimmer 5.6s ease-in-out infinite;
+    }
+
+    .name-lockup {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25em;
+      font-size: clamp(2.05rem, 8.6vw, 3.15rem);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .royal-name {
+      font-family: 'Cinzel', 'Didot', 'Bodoni MT', Georgia, serif;
+      font-weight: 700;
+      font-size: 1em;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      word-spacing: -0.05em;
+      white-space: nowrap;
+      color: #f6dca8;
+      background-image: linear-gradient(
+        112deg,
+        #b88946 0%,
+        #e8c78a 18%,
+        #fff7e5 31%,
+        #d8a861 44%,
+        #f5deb0 56%,
+        #fff9ec 66%,
+        #c9954c 80%,
+        #f2d59b 100%
+      );
+      background-size: 240% 100%;
+      background-position: 0% 50%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter:
+        drop-shadow(0 0 10px rgba(255, 224, 170, 0.38))
+        drop-shadow(0 0 28px rgba(224, 118, 148, 0.36))
+        drop-shadow(0 10px 26px rgba(0, 0, 0, 0.72));
+      animation: goldShimmer 5.6s ease-in-out infinite;
+    }
+
+    /* Small Inline Sculpted Ruby-and-Gold Heart matching cap-height */
+    .inline-heart {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1em;
+      height: 1em;
+      flex-shrink: 0;
+      transform: translateY(-0.02em);
+    }
+
+    .inline-heart .heart-aura {
+      position: absolute;
+      inset: -34%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(235, 36, 86, 0.46) 0%, rgba(242, 189, 114, 0.22) 45%, rgba(235, 36, 86, 0) 74%);
+      filter: blur(8px);
+      pointer-events: none;
+      animation: auraPulse 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      will-change: transform, opacity;
+    }
+
+    .inline-heart svg {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter:
+        drop-shadow(0 4px 10px rgba(0, 0, 0, 0.62))
+        drop-shadow(0 0 10px rgba(232, 34, 84, 0.52));
+      animation: royalHeartbeat 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      transform-origin: 50% 54%;
+      will-change: transform;
+    }
+
+    .name-flourish {
+      margin-top: clamp(10px, 1.8vh, 16px);
+      width: clamp(160px, 46vw, 260px);
+      height: 12px;
+      opacity: 0.88;
+      filter: drop-shadow(0 0 8px rgba(248, 210, 144, 0.45));
+    }
+
+    @keyframes goldShimmer {
+      0%   { background-position: 100% 50%; }
+      45%  { background-position: 0% 50%; }
+      55%  { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    /* Luxury Tailored Doctor's Coat Emblem (Centered Below Name) */
+    .coat-emblem {
+      position: relative;
+      width: clamp(160px, 44vw, 208px);
+      aspect-ratio: 220 / 285;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.90);
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.26s,
+                  transform 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.26s;
+      will-change: transform, opacity;
+    }
+
+    #reveal.active .coat-emblem {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .coat-emblem svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter:
+        drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65))
+        drop-shadow(0 0 18px rgba(247, 218, 165, 0.22));
+      animation: coatFloat 5.2s ease-in-out infinite;
+    }
+
+    @keyframes coatFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50%      { transform: translate3d(0, -6px, 0); }
+    }
+
+    @keyframes royalHeartbeat {
+      0%   { transform: scale(1); }
+      14%  { transform: scale(1.072); }
+      26%  { transform: scale(1.012); }
+      38%  { transform: scale(1.048); }
+      56%  { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes auraPulse {
+      0%   { transform: scale(0.95); opacity: 0.68; }
+      14%  { transform: scale(1.16); opacity: 1; }
+      26%  { transform: scale(1.00); opacity: 0.78; }
+      38%  { transform: scale(1.10); opacity: 0.92; }
+      58%  { transform: scale(0.95); opacity: 0.68; }
+      100% { transform: scale(0.95); opacity: 0.68; }
+    }
+
+    .heart-glint {
+      animation: glintTwinkle 3.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .heart-glint-2 {
+      animation: glintTwinkle 3.2s ease-in-out 1.45s infinite;
+      transform-origin: center;
+    }
+
+    @keyframes glintTwinkle {
+      0%, 100% { opacity: 0.32; transform: scale(0.75); }
+      45%      { opacity: 1; transform: scale(1.18); }
+      75%      { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Tablet & Desktop Proportional Scaling (Still Centered Vertical Stack) */
+    @media (min-width: 768px) {
+      .royal-arabic {
+        font-size: clamp(2.95rem, 5.1vw, 4.45rem);
+      }
+
+      .name-lockup {
+        font-size: clamp(2.85rem, 5vw, 4.35rem);
+      }
+
+      .name-flourish {
+        width: clamp(210px, 26vw, 320px);
+      }
+
+      .coat-emblem {
+        width: clamp(185px, 24vh, 232px);
+      }
+    }
+
+    /* Short landscape phone handling */
+    @media (max-height: 520px) {
+      .royal-composition {
+        gap: 12px;
+      }
+
+      .royal-arabic {
+        font-size: clamp(1.75rem, 4.8vw, 2.5rem);
+        margin-bottom: 4px;
+      }
+
+      .name-lockup {
+        font-size: clamp(1.75rem, 5vw, 2.5rem);
+      }
+
+      .coat-emblem {
+        width: clamp(110px, 34vh, 152px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="DR OMNIA"></canvas>
+
+  <main id="reveal" aria-hidden="true">
+    <section class="royal-composition">
+      <!-- Top: Royal Arabic Line + Uniform All-Caps Royal Name + Inline Sculpted Ruby-and-Gold Heart -->
+      <div class="name-emblem">
+        <p class="royal-arabic" dir="rtl" lang="ar">احبك موني حبيبي</p>
+        <div class="name-lockup">
+          <h1 class="royal-name">DR OMNIA</h1>
+          <span class="inline-heart" aria-hidden="true">
+            <span class="heart-aura"></span>
+            <svg viewBox="0 0 220 210" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Royal Ruby Heart">
+              <defs>
+                <!-- Sculpted 18k Champagne-Gold Bezel Gradient -->
+                <linearGradient id="heartGoldRim" x1="26" y1="18" x2="196" y2="196" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF7E0" />
+                  <stop offset="22%" stop-color="#F2D08B" />
+                  <stop offset="46%" stop-color="#A8742B" />
+                  <stop offset="68%" stop-color="#FAE2AA" />
+                  <stop offset="86%" stop-color="#B98235" />
+                  <stop offset="100%" stop-color="#6F4614" />
+                </linearGradient>
+
+                <!-- Deep 3D Sculpted Ruby Core -->
+                <radialGradient id="rubyBody" cx="38%" cy="32%" r="72%" fx="34%" fy="28%">
+                  <stop offset="0%" stop-color="#FF6B8E" />
+                  <stop offset="18%" stop-color="#E61C4D" />
+                  <stop offset="48%" stop-color="#A8092E" />
+                  <stop offset="78%" stop-color="#5E031A" />
+                  <stop offset="100%" stop-color="#2D010D" />
+                </radialGradient>
+
+                <!-- Warm Internal Ruby Fire Glow -->
+                <radialGradient id="rubyInnerFire" cx="62%" cy="66%" r="54%">
+                  <stop offset="0%" stop-color="#FF3D6B" stop-opacity="0.62" />
+                  <stop offset="52%" stop-color="#B80C36" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#3A0210" stop-opacity="0" />
+                </radialGradient>
+
+                <!-- Left Lobe Specular Glass Reflection -->
+                <linearGradient id="lobeSpecL" x1="38" y1="30" x2="96" y2="108" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
+                  <stop offset="38%" stop-color="#FFD4DF" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#FF547D" stop-opacity="0" />
+                </linearGradient>
+
+                <!-- Right Lobe Secondary Reflection -->
+                <linearGradient id="lobeSpecR" x1="126" y1="38" x2="176" y2="112" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF0D8" stop-opacity="0.46" />
+                  <stop offset="48%" stop-color="#FF8AA6" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="#FF295A" stop-opacity="0" />
+                </linearGradient>
+
+                <!-- Gemstone Facet Planes -->
+                <linearGradient id="facetLight" x1="30" y1="30" x2="145" y2="160" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFE6ED" stop-opacity="0.30" />
+                  <stop offset="55%" stop-color="#FF5983" stop-opacity="0.06" />
+                  <stop offset="100%" stop-color="#24000A" stop-opacity="0.26" />
+                </linearGradient>
+
+                <clipPath id="rubyClip">
+                  <path d="M110 183 C106 180 28 128 24 76 C21 43 46 24 74 26 C92 27 104 38 110 51 C116 38 128 27 146 26 C174 24 199 43 196 76 C192 128 114 180 110 183 Z" />
+                </clipPath>
+              </defs>
+
+              <!-- Outer Sculpted Gold Filigree Bezel -->
+              <path d="M110 191 C105.5 187.5 21 131.5 16.5 75.5 C13.5 38.5 41.5 17 73.5 19 C92.5 20.2 104.5 31 110 43 C115.5 31 127.5 20.2 146.5 19 C178.5 17 206.5 38.5 203.5 75.5 C199 131.5 114.5 187.5 110 191 Z"
+                    fill="url(#heartGoldRim)" />
+
+              <!-- Subtle Inner Bezel Shadow Lip -->
+              <path d="M110 185.5 C106 182.2 26 129.5 22 76 C19 42 45 22 74 24 C92 25.2 104 36.5 110 49 C116 36.5 128 25.2 146 24 C175 22 201 42 198 76 C194 129.5 114 182.2 110 185.5 Z"
+                    fill="#4D101B" />
+
+              <!-- Main 3D Sculpted Ruby Gemstone -->
+              <g clip-path="url(#rubyClip)">
+                <path d="M110 183 C106 180 28 128 24 76 C21 43 46 24 74 26 C92 27 104 38 110 51 C116 38 128 27 146 26 C174 24 199 43 196 76 C192 128 114 180 110 183 Z"
+                      fill="url(#rubyBody)" />
+
+                <!-- Internal Ruby Fire Caustic -->
+                <ellipse cx="122" cy="118" rx="68" ry="54" fill="url(#rubyInnerFire)" />
+
+                <!-- Sculpted Haute-Joaillerie Facet Planes -->
+                <polygon points="110,51 74,26 42,56 76,94 110,82" fill="url(#facetLight)" opacity="0.65" />
+                <polygon points="110,51 146,26 178,56 144,94 110,82" fill="rgba(255, 224, 232, 0.10)" />
+                <polygon points="110,82 76,94 110,183 144,94" fill="rgba(255, 76, 118, 0.14)" />
+                <polygon points="76,94 24,76 62,138 110,183" fill="rgba(25, 0, 8, 0.24)" />
+                <polygon points="144,94 196,76 158,138 110,183" fill="rgba(18, 0, 6, 0.34)" />
+
+                <!-- Fine Golden-Pink Facet Ridge Lines -->
+                <path d="M110 51 L110 183 M76 94 L110 82 L144 94 M42 56 L76 94 L62 138 M178 56 L144 94 L158 138"
+                      stroke="rgba(255, 214, 224, 0.18)" stroke-width="0.9" fill="none" />
+
+                <!-- Glossy Curved Specular Highlight (Upper-Left Lobe) -->
+                <path d="M40 72 C39 46 58 34 80 37 C90 38.5 96 44 93 52 C88 64 72 68 58 84 C49 94 40.5 87 40 72 Z"
+                      fill="url(#lobeSpecL)" />
+                <ellipse cx="62" cy="52" rx="14" ry="7.5" transform="rotate(-32 62 52)" fill="#FFFFFF" opacity="0.52" />
+
+                <!-- Secondary Specular Highlight (Upper-Right Lobe) -->
+                <path d="M128 45 C140 35 162 35 174 49 C180 56 179 68 172 71 C164 74 156 59 144 55 C135 52 124 50 128 45 Z"
+                      fill="url(#lobeSpecR)" />
+
+                <!-- Warm Bottom-Right Reflected Rim Light -->
+                <path d="M184 96 C174 128 144 158 116 175" stroke="rgba(255, 206, 152, 0.45)" stroke-width="3.2" stroke-linecap="round" fill="none" />
+              </g>
+
+              <!-- Delicate Inner Gold Filigree Wire Rim -->
+              <path d="M110 183 C106 180 28 128 24 76 C21 43 46 24 74 26 C92 27 104 38 110 51 C116 38 128 27 146 26 C174 24 199 43 196 76 C192 128 114 180 110 183 Z"
+                    fill="none" stroke="rgba(255, 244, 212, 0.62)" stroke-width="1.35" />
+
+              <!-- Outer Specular Bezel Catch-Light -->
+              <path d="M32 45 C44 26 66 20 86 24" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.82" />
+              <path d="M150 22 C172 22 192 36 198 58" stroke="#FFF4D2" stroke-width="1.4" stroke-linecap="round" opacity="0.64" />
+
+              <!-- Animated Diamond Star Glints -->
+              <g class="heart-glint" transform="translate(56, 46)">
+                <path d="M0 -11 L2.1 -2.1 L11 0 L2.1 2.1 L0 11 L-2.1 2.1 L-11 0 L-2.1 -2.1 Z" fill="#FFF8E8" />
+              </g>
+              <g class="heart-glint-2" transform="translate(174, 42)">
+                <path d="M0 -7.5 L1.5 -1.5 L7.5 0 L1.5 1.5 L0 7.5 L-1.5 1.5 L-7.5 0 L-1.5 -1.5 Z" fill="#FFE6B5" />
+              </g>
+            </svg>
+          </span>
+        </div>
+        <svg class="name-flourish" viewBox="0 0 260 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="flourishGrad" x1="0" y1="7" x2="260" y2="7" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D9A75E" stop-opacity="0" />
+              <stop offset="28%" stop-color="#EBC886" stop-opacity="0.75" />
+              <stop offset="50%" stop-color="#FFF5D8" stop-opacity="1" />
+              <stop offset="72%" stop-color="#EBC886" stop-opacity="0.75" />
+              <stop offset="100%" stop-color="#D9A75E" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M4 7 H118 M142 7 H256" stroke="url(#flourishGrad)" stroke-width="1.15" stroke-linecap="round" />
+          <path d="M130 2 L136 7 L130 12 L124 7 Z" fill="#FFF4D4" stroke="#D9A557" stroke-width="0.7" />
+          <circle cx="114" cy="7" r="1.4" fill="#F2D194" />
+          <circle cx="146" cy="7" r="1.4" fill="#F2D194" />
+        </svg>
+      </div>
+
+      <!-- Bottom: Luxury Tailored White Doctor's Coat Emblem (Centered Beneath Name) -->
+      <div class="coat-emblem">
+        <svg viewBox="0 0 220 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Luxury Doctor's Coat">
+          <defs>
+            <!-- Pearl-silk fabric gradients -->
+            <linearGradient id="coatSilkMain" x1="38" y1="24" x2="188" y2="262" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="32%" stop-color="#FAF6F2" />
+              <stop offset="68%" stop-color="#ECE3DA" />
+              <stop offset="100%" stop-color="#D7C8BC" />
+            </linearGradient>
+            <linearGradient id="coatSilkLeft" x1="20" y1="45" x2="112" y2="255" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="55%" stop-color="#F7F1EB" />
+              <stop offset="100%" stop-color="#DFD3C8" />
+            </linearGradient>
+            <linearGradient id="coatSilkRight" x1="112" y1="42" x2="202" y2="258" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F6EFE9" />
+              <stop offset="52%" stop-color="#E8DDD3" />
+              <stop offset="100%" stop-color="#CBBBAE" />
+            </linearGradient>
+            <linearGradient id="coatLapelL" x1="68" y1="26" x2="106" y2="124" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="65%" stop-color="#F7F1EA" />
+              <stop offset="100%" stop-color="#E4D8CC" />
+            </linearGradient>
+            <linearGradient id="coatLapelR" x1="152" y1="26" x2="114" y2="124" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FDF9F5" />
+              <stop offset="58%" stop-color="#EDE3D8" />
+              <stop offset="100%" stop-color="#D5C6B8" />
+            </linearGradient>
+            <linearGradient id="innerV" x1="110" y1="22" x2="110" y2="126" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#22131F" />
+              <stop offset="60%" stop-color="#120912" />
+              <stop offset="100%" stop-color="#09040A" />
+            </linearGradient>
+            <linearGradient id="sleeveShadeL" x1="22" y1="54" x2="62" y2="225" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="45%" stop-color="#F3ECE5" />
+              <stop offset="100%" stop-color="#D8C9BC" />
+            </linearGradient>
+            <linearGradient id="sleeveShadeR" x1="160" y1="54" x2="200" y2="225" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#EFE6DD" />
+              <stop offset="55%" stop-color="#DDD0C3" />
+              <stop offset="100%" stop-color="#C2B1A2" />
+            </linearGradient>
+
+            <!-- 18k Champagne-Gold Metallic Gradients -->
+            <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF5D9" />
+              <stop offset="28%" stop-color="#EBC884" />
+              <stop offset="56%" stop-color="#B9873E" />
+              <stop offset="82%" stop-color="#F3D99E" />
+              <stop offset="100%" stop-color="#8C6022" />
+            </linearGradient>
+            <linearGradient id="goldTube" x1="62" y1="16" x2="160" y2="178" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F8E2AF" />
+              <stop offset="24%" stop-color="#C8974B" />
+              <stop offset="48%" stop-color="#FFF2CC" />
+              <stop offset="72%" stop-color="#B48136" />
+              <stop offset="100%" stop-color="#EED08E" />
+            </linearGradient>
+            <radialGradient id="goldButton" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#FFF8E2" />
+              <stop offset="38%" stop-color="#E5BE74" />
+              <stop offset="78%" stop-color="#A87730" />
+              <stop offset="100%" stop-color="#6F4A17" />
+            </radialGradient>
+            <radialGradient id="chestpieceFace" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#FFF8E5" />
+              <stop offset="35%" stop-color="#E7C27A" />
+              <stop offset="75%" stop-color="#9E6E28" />
+              <stop offset="100%" stop-color="#6A4614" />
+            </radialGradient>
+            <linearGradient id="pocketHeartGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF6DB" />
+              <stop offset="45%" stop-color="#E7BD70" />
+              <stop offset="100%" stop-color="#9E6B24" />
+            </linearGradient>
+            <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#1E1018" flood-opacity="0.28" />
+            </filter>
+          </defs>
+
+          <!-- Subtle couture silhouette halo rim -->
+          <path d="M84 26 C95 20 125 20 136 26 L167 42 C180 48 188 59 191 75 L206 208 C207 215 202 220 195 220 L180 218 L173 162 L177 256 C177 264 170 269 160 270 L114 273 L110 250 L106 273 L60 270 C50 269 43 264 43 256 L47 162 L40 218 L25 220 C18 220 13 215 14 208 L29 75 C32 59 40 48 53 42 Z"
+                fill="none" stroke="rgba(247, 224, 178, 0.34)" stroke-width="1.3" />
+
+          <!-- Inner collar dark obsidian silk backing -->
+          <path d="M82 26 C96 20 124 20 138 26 L133 44 L110 124 L87 44 Z" fill="url(#innerV)" />
+          <!-- Subtle gold inner neck piping -->
+          <path d="M87 28 C100 24 120 24 133 28" stroke="url(#goldMetal)" stroke-width="1.2" stroke-linecap="round" opacity="0.72" />
+
+          <!-- Left Tailored Sleeve -->
+          <path d="M55 43 C41 49 32 60 29 76 L14 208 C13 214 17 219 24 219 L41 217 C45 216 48 212 49 207 L60 116 L59 54 Z"
+                fill="url(#sleeveShadeL)" />
+          <!-- Left Sleeve inner fold shadow -->
+          <path d="M57 86 L47 170 L53 164 L60 114 Z" fill="rgba(122, 98, 86, 0.17)" />
+          <!-- Left Cuff crease + gold cuff buttons -->
+          <path d="M16 198 C25 200 36 199 46 196" stroke="rgba(130, 108, 96, 0.32)" stroke-width="1.2" />
+          <circle cx="24" cy="208" r="2.2" fill="url(#goldButton)" />
+          <circle cx="31" cy="207.5" r="2.2" fill="url(#goldButton)" />
+
+          <!-- Right Tailored Sleeve -->
+          <path d="M165 43 C179 49 188 60 191 76 L206 208 C207 214 203 219 196 219 L179 217 C175 216 172 212 171 207 L160 116 L161 54 Z"
+                fill="url(#sleeveShadeR)" />
+          <!-- Right Sleeve inner fold shadow -->
+          <path d="M163 86 L173 170 L167 164 L160 114 Z" fill="rgba(105, 82, 72, 0.22)" />
+          <!-- Right Cuff crease + gold cuff buttons -->
+          <path d="M204 198 C195 200 184 199 174 196" stroke="rgba(116, 94, 82, 0.36)" stroke-width="1.2" />
+          <circle cx="196" cy="208" r="2.2" fill="url(#goldButton)" />
+          <circle cx="189" cy="207.5" r="2.2" fill="url(#goldButton)" />
+
+          <!-- Main Coat Body — Left Front Panel (overlapping) -->
+          <path d="M84 26 L53 42 C56 76 58 112 63 136 C66 150 64 166 56 186 L43 255 C42 263 48 269 58 270 L113 273 L114 118 L84 26 Z"
+                fill="url(#coatSilkLeft)" />
+
+          <!-- Main Coat Body — Right Front Panel -->
+          <path d="M136 26 L167 42 C164 76 162 112 157 136 C154 150 156 166 164 186 L177 255 C178 263 172 269 162 270 L110 272 L110 118 L136 26 Z"
+                fill="url(#coatSilkRight)" />
+
+          <!-- Subtle lower front vent split shadow -->
+          <path d="M111 236 L111 272" stroke="rgba(104, 82, 72, 0.34)" stroke-width="1.4" />
+
+          <!-- Center front placket crisp edge & cast shadow -->
+          <path d="M113 118 L113 272" stroke="rgba(112, 88, 76, 0.26)" stroke-width="1.6" />
+          <path d="M111.5 118 L111.5 272" stroke="rgba(255, 255, 255, 0.72)" stroke-width="0.9" />
+
+          <!-- Haute-Couture Princess Tailoring Seams (sculpted waist darts) -->
+          <path d="M74 44 C78 86 81 118 76 146 C71 174 64 214 59 266"
+                stroke="rgba(146, 124, 110, 0.30)" stroke-width="1.15" stroke-linecap="round" />
+          <path d="M146 44 C142 86 139 118 144 146 C149 174 156 214 161 266"
+                stroke="rgba(134, 110, 96, 0.34)" stroke-width="1.15" stroke-linecap="round" />
+          <!-- Subtle hourglass waist shadow folds -->
+          <path d="M64 143 C74 146 84 147 93 145" stroke="rgba(140, 118, 105, 0.18)" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M156 143 C146 146 136 147 127 145" stroke="rgba(128, 104, 92, 0.22)" stroke-width="1.4" stroke-linecap="round" />
+
+          <!-- Tailored Lower Hip Welt Pockets -->
+          <g>
+            <!-- Left Hip Pocket -->
+            <path d="M58 176 L92 181 L90 185.5 L57 180.5 Z" fill="#EFE6DD" stroke="rgba(136, 114, 100, 0.35)" stroke-width="0.8" />
+            <path d="M57 181.2 L90 186.2" stroke="rgba(104, 82, 72, 0.26)" stroke-width="1.1" />
+            <!-- Right Hip Pocket -->
+            <path d="M162 176 L128 181 L130 185.5 L163 180.5 Z" fill="#E3D7CB" stroke="rgba(124, 102, 88, 0.38)" stroke-width="0.8" />
+            <path d="M163 181.2 L130 186.2" stroke="rgba(96, 74, 64, 0.30)" stroke-width="1.1" />
+          </g>
+
+          <!-- Tailored Chest Pocket (wearer's left / viewer's right) + Tiny Golden Heart Emblem -->
+          <g>
+            <path d="M131 95 L155 98.5 L154 103 L130 99.5 Z" fill="#F2EAE2" stroke="rgba(132, 109, 96, 0.38)" stroke-width="0.8" />
+            <path d="M130 100.3 L154 103.8" stroke="rgba(96, 74, 64, 0.28)" stroke-width="1.1" />
+            <!-- Subtle pocket outline -->
+            <path d="M130.5 100 L129.5 119 C129.5 121.5 131.5 123 134 123.3 L149.5 125.5 C152 125.8 153.8 124.2 154 121.8 L154.5 103.5"
+                  stroke="rgba(138, 115, 102, 0.24)" stroke-width="0.85" fill="rgba(255,255,255,0.16)" />
+            <!-- Tiny Sculpted Golden Heart Emblem on Chest Pocket -->
+            <g transform="translate(142.2, 113.2)" filter="url(#softShadow)">
+              <path d="M0 5.3 C-0.5 4.9 -5.4 1.6 -5.4 -1.8 C-5.4 -3.8 -3.9 -5.1 -2.2 -5.1 C-1.1 -5.1 -0.3 -4.5 0 -3.7 C0.3 -4.5 1.1 -5.1 2.2 -5.1 C3.9 -5.1 5.4 -3.8 5.4 -1.8 C5.4 1.6 0.5 4.9 0 5.3 Z"
+                    fill="url(#pocketHeartGold)" stroke="#FFF7DF" stroke-width="0.45" />
+              <!-- Pinpoint gold highlight -->
+              <circle cx="-2.1" cy="-2.5" r="0.85" fill="#FFFFFF" opacity="0.85" />
+            </g>
+          </g>
+
+          <!-- Sculpted Sharp Peaked Lapels (Cast Shadows first) -->
+          <path d="M84 26 L67 68 L80 73 L72 86 L109 124 L88 30 Z" fill="rgba(92, 72, 62, 0.16)" transform="translate(-2.2, 2.5)" />
+          <path d="M136 26 L153 68 L140 73 L148 86 L111 124 L132 30 Z" fill="rgba(86, 66, 56, 0.20)" transform="translate(2.2, 2.5)" />
+
+          <!-- Left Sharp Sculpted Lapel -->
+          <path d="M84 25 C86 24 89 26 91 31 L111 121 L73 84 L82 72 L67 66 L80 31 C81 28 82.5 26 84 25 Z"
+                fill="url(#coatLapelL)" stroke="rgba(166, 144, 130, 0.36)" stroke-width="0.85" stroke-linejoin="round" />
+          <!-- Left Lapel satin highlight edge -->
+          <path d="M83 28 L70 64.5 L84 70.5 L75.5 83 L109 117" stroke="rgba(255, 255, 255, 0.88)" stroke-width="0.9" fill="none" />
+
+          <!-- Right Sharp Sculpted Lapel -->
+          <path d="M136 25 C134 24 131 26 129 31 L110 121 L147 84 L138 72 L153 66 L140 31 C139 28 137.5 26 136 25 Z"
+                fill="url(#coatLapelR)" stroke="rgba(154, 132, 118, 0.40)" stroke-width="0.85" stroke-linejoin="round" />
+          <!-- Right Lapel satin highlight edge -->
+          <path d="M137 28 L150 64.5 L136 70.5 L144.5 83 L112 117" stroke="rgba(255, 255, 255, 0.62)" stroke-width="0.85" fill="none" />
+
+          <!-- 3 Subtle Brushed Gold Front Buttons -->
+          <g filter="url(#softShadow)">
+            <!-- Button 1 -->
+            <circle cx="106" cy="136" r="4.1" fill="url(#goldButton)" stroke="#FFF4D2" stroke-width="0.55" />
+            <circle cx="106" cy="136" r="2.2" fill="none" stroke="rgba(116, 76, 20, 0.45)" stroke-width="0.5" />
+            <!-- Button 2 -->
+            <circle cx="106" cy="166" r="4.1" fill="url(#goldButton)" stroke="#FFF4D2" stroke-width="0.55" />
+            <circle cx="106" cy="166" r="2.2" fill="none" stroke="rgba(116, 76, 20, 0.45)" stroke-width="0.5" />
+            <!-- Button 3 -->
+            <circle cx="106" cy="196" r="4.1" fill="url(#goldButton)" stroke="#FFF4D2" stroke-width="0.55" />
+            <circle cx="106" cy="196" r="2.2" fill="none" stroke="rgba(116, 76, 20, 0.45)" stroke-width="0.5" />
+          </g>
+
+          <!-- Sleek Gold-Plated Stethoscope Draped Elegantly Around Collar -->
+          <!-- Soft cast shadow onto coat fabric -->
+          <g opacity="0.25" transform="translate(2.5, 4)">
+            <path d="M84 26 C72 44 65 70 72 95 C75 106 82 114 82 126" stroke="#24131D" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <path d="M136 26 C150 48 156 80 144 114 C139 128 134 140 135 152" stroke="#24131D" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <circle cx="136" cy="158" r="10.5" fill="#24131D" />
+          </g>
+
+          <!-- Main Stethoscope Gold Collar Loop & Draped Tubing -->
+          <g>
+            <!-- Collar back arc (resting neatly around neck) -->
+            <path d="M84 25 C97 17.5 123 17.5 136 25" stroke="url(#goldTube)" stroke-width="4.4" stroke-linecap="round" fill="none" />
+            <path d="M85 24 C98 17 122 17 135 24" stroke="#FFF9E6" stroke-width="1.1" stroke-linecap="round" fill="none" opacity="0.72" />
+
+            <!-- Left draped acoustic tube leading to binaural headset -->
+            <path d="M84 25 C71 45 64 72 71 98 C74 108 79 114 79 122" stroke="url(#goldTube)" stroke-width="4.2" stroke-linecap="round" fill="none" />
+            <path d="M83 26 C70.5 45.5 64 72 70.5 97" stroke="#FFF7DF" stroke-width="1.05" stroke-linecap="round" fill="none" opacity="0.68" />
+
+            <!-- Gold Y-Splitter Junction (left lapel) -->
+            <path d="M75.5 117 L82.5 117 L81 124.5 L77 124.5 Z" fill="url(#goldMetal)" stroke="#FFF6DA" stroke-width="0.45" />
+
+            <!-- Sculpted Gold Binaural Ear Tubes (elegant curved twin arms) -->
+            <path d="M78 123 C73 135 67 148 70 158 C71.5 162 74.5 163 77 161" stroke="url(#goldMetal)" stroke-width="2.1" stroke-linecap="round" fill="none" />
+            <path d="M80 123 C85 135 90 148 87 158 C85.5 162 82.5 163 80 161" stroke="url(#goldMetal)" stroke-width="2.1" stroke-linecap="round" fill="none" />
+            <!-- Subtle gold tension spring bar -->
+            <path d="M73.5 137 C77 135 81 135 84.5 137" stroke="#EBC986" stroke-width="1.2" stroke-linecap="round" fill="none" />
+            <!-- Pearl-Gold Eartips -->
+            <ellipse cx="77.2" cy="160.8" rx="3.1" ry="2.2" transform="rotate(-18 77.2 160.8)" fill="url(#goldButton)" stroke="#FFF7DF" stroke-width="0.45" />
+            <ellipse cx="79.8" cy="160.8" rx="3.1" ry="2.2" transform="rotate(18 79.8 160.8)" fill="url(#goldButton)" stroke="#FFF7DF" stroke-width="0.45" />
+
+            <!-- Right draped acoustic tube leading to gold-plated chestpiece -->
+            <path d="M136 25 C150 47 156 79 144 113 C139 127 134.5 138 135 148" stroke="url(#goldTube)" stroke-width="4.2" stroke-linecap="round" fill="none" />
+            <path d="M136.5 26 C150 47.5 155.5 78.5 144 112" stroke="#FFF7DF" stroke-width="1.05" stroke-linecap="round" fill="none" opacity="0.62" />
+
+            <!-- Gold Chestpiece Stem -->
+            <rect x="133.2" y="145" width="3.6" height="6.5" rx="1.4" fill="url(#goldMetal)" />
+
+            <!-- Sleek 18k Gold-Plated Circular Chestpiece (Diaphragm) -->
+            <g filter="url(#softShadow)">
+              <circle cx="135" cy="158" r="10.4" fill="url(#goldMetal)" stroke="#FFF7DE" stroke-width="0.7" />
+              <circle cx="135" cy="158" r="7.4" fill="url(#chestpieceFace)" stroke="rgba(104, 68, 18, 0.55)" stroke-width="0.7" />
+              <circle cx="135" cy="158" r="3.2" fill="none" stroke="rgba(255, 246, 218, 0.62)" stroke-width="0.6" />
+              <!-- Specular crescent reflection -->
+              <path d="M130.5 154 C132 151.8 135.2 151.2 138 152.3" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity="0.82" />
+            </g>
+          </g>
+
+          <!-- Delicate Couture Specular Star on Pocket Heart -->
+          <g class="heart-glint" transform="translate(145.5, 108.5)">
+            <path d="M0 -4.2 L0.9 -0.9 L4.2 0 L0.9 0.9 L0 4.2 L-0.9 0.9 L-4.2 0 L-0.9 -0.9 Z" fill="#FFF7DF" />
+          </g>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const revealEl = document.getElementById('reveal');
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Bouquet center and scale in viewport coordinates
+      let cx = W * 0.5;
+      let cy = H * 0.51;
+      let bScale = 1;
+
+      // Scene state
+      let stage = 1; // 1 = Assembly & Idle Bouquet, 2 = Revealed Royal Showcase
+      let stageStartTime = performance.now();
+      let revealTime = 0;
+      let assembled = false;
+      let hoverBouquet = false;
+
+      // Deterministic PRNG for consistent museum-grade floral composition
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // =========================================================================
+      // PRE-RENDERED OFFSCREEN SPRITES (Ultra-crisp 60fps glow without shadowBlur)
+      // =========================================================================
+      function makeGlowSprite(size, innerRGBA, midRGBA) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+        const r = size / 2;
+        const grad = g.createRadialGradient(r, r, 0, r, r, r);
+        grad.addColorStop(0, innerRGBA);
+        grad.addColorStop(0.36, midRGBA);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, size, size);
+        return c;
+      }
+
+      function makeHeartSprite(size, coreColor, edgeColor, glowColor) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+        const cx0 = size * 0.5;
+        const cy0 = size * 0.52;
+
+        // Soft ambient glow
+        const aura = g.createRadialGradient(cx0, cy0, 2, cx0, cy0, size * 0.48);
+        aura.addColorStop(0, glowColor);
+        aura.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = aura;
+        g.fillRect(0, 0, size, size);
+
+        // Crisp mini-heart silhouette
+        const s = size * 0.23;
+        g.save();
+        g.translate(cx0, cy0 - s * 0.15);
+        g.beginPath();
+        g.moveTo(0, s * 1.15);
+        g.bezierCurveTo(-s * 1.35, s * 0.35, -s * 1.4, -s * 0.78, -s * 0.62, -s * 0.92);
+        g.bezierCurveTo(-s * 0.22, -s * 0.98, 0, -s * 0.68, 0, -s * 0.42);
+        g.bezierCurveTo(0, -s * 0.68, s * 0.22, -s * 0.98, s * 0.62, -s * 0.92);
+        g.bezierCurveTo(s * 1.4, -s * 0.78, s * 1.35, s * 0.35, 0, s * 1.15);
+        g.closePath();
+
+        const hg = g.createRadialGradient(-s * 0.32, -s * 0.38, s * 0.08, 0, 0, s * 1.3);
+        hg.addColorStop(0, '#FFFFFF');
+        hg.addColorStop(0.28, coreColor);
+        hg.addColorStop(1, edgeColor);
+        g.fillStyle = hg;
+        g.fill();
+        g.restore();
+        return c;
+      }
+
+      const spriteGoldBokeh = makeGlowSprite(96, 'rgba(255, 240, 200, 0.9)', 'rgba(232, 184, 108, 0.28)');
+      const spriteRoseBokeh = makeGlowSprite(96, 'rgba(255, 214, 224, 0.85)', 'rgba(224, 92, 134, 0.24)');
+      const spriteSparkle   = makeGlowSprite(48, 'rgba(255, 250, 232, 1)', 'rgba(246, 206, 132, 0.38)');
+
+      const heartSprites = [
+        makeHeartSprite(72, '#FF4D79', '#99082C', 'rgba(255, 42, 95, 0.45)'),   // Ruby
+        makeHeartSprite(72, '#FFB5C8', '#D15B7F', 'rgba(255, 160, 188, 0.42)'), // Blush
+        makeHeartSprite(72, '#FFE8B3', '#C48D3C', 'rgba(248, 212, 136, 0.45)')  // Champagne Gold
+      ];
+
+      // =========================================================================
+      // SUBTLE VELVETY WEB AUDIO SYNTHESIS (Unlocked safely on first user tap)
+      // =========================================================================
+      let audioCtx = null;
+
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function playRoyalRevealChime() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime + 0.015;
+          const master = ac.createGain();
+          master.gain.setValueAtTime(0.24, now);
+          master.connect(ac.destination);
+
+          // Soft stereo-like velvety shimmer delay
+          const delay = ac.createDelay(0.6);
+          delay.delayTime.value = 0.22;
+          const fb = ac.createGain();
+          fb.gain.value = 0.34;
+          const lp = ac.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 2600;
+          delay.connect(lp);
+          lp.connect(fb);
+          fb.connect(delay);
+          lp.connect(master);
+
+          // Warm velvet sub-bloom pad (D3 + A3)
+          [146.83, 220.0].forEach((freq, idx) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            const filt = ac.createBiquadFilter();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            filt.type = 'lowpass';
+            filt.frequency.value = 460;
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.09, now + 0.35);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
+            osc.connect(filt);
+            filt.connect(gain);
+            gain.connect(master);
+            osc.start(now);
+            osc.stop(now + 3.2);
+          });
+
+          // Royal Dmaj9 crystalline celesta cascade
+          const chord = [587.33, 739.99, 880.0, 1108.73, 1318.51, 1479.98, 1760.0];
+          chord.forEach((freq, i) => {
+            const t = now + i * 0.058;
+            const osc = ac.createOscillator();
+            const overtone = ac.createOscillator();
+            const g = ac.createGain();
+            const og = ac.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            overtone.type = 'triangle';
+            overtone.frequency.setValueAtTime(freq * 2, t);
+
+            const peak = 0.11 / (1 + i * 0.16);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(peak, t + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 2.35);
+
+            og.gain.setValueAtTime(0.0001, t);
+            og.gain.exponentialRampToValueAtTime(peak * 0.18, t + 0.012);
+            og.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+
+            osc.connect(g);
+            overtone.connect(og);
+            og.connect(g);
+            g.connect(master);
+            g.connect(delay);
+
+            osc.start(t);
+            overtone.start(t);
+            osc.stop(t + 2.5);
+            overtone.stop(t + 0.8);
+          });
+
+          // Delicate high sparkle glints
+          const sparkles = [2349.32, 2637.02, 2959.96, 3520.0];
+          sparkles.forEach((freq, i) => {
+            const t = now + 0.24 + i * 0.085;
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.022, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+            osc.connect(g);
+            g.connect(delay);
+            osc.start(t);
+            osc.stop(t + 0.8);
+          });
+        } catch (_) {}
+      }
+
+      const tapScale = [587.33, 659.25, 739.99, 880.0, 987.77, 1174.66, 1318.51, 1479.98];
+      let tapNoteIdx = 0;
+
+      function playTapSparkleChime() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime + 0.008;
+          const baseFreq = tapScale[tapNoteIdx % tapScale.length];
+          tapNoteIdx += 1 + Math.floor(Math.random() * 2);
+
+          [baseFreq, baseFreq * 1.5].forEach((freq, idx) => {
+            const t = now + idx * 0.045;
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            const peak = idx === 0 ? 0.058 : 0.026;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(t);
+            osc.stop(t + 1.15);
+          });
+        } catch (_) {}
+      }
+
+      // =========================================================================
+      // COLOR & SHADING HELPERS
+      // =========================================================================
+      function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+
+      function hexToRgb(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function mixRgb(c1, c2, t) {
+        const k = clamp(t, 0, 1);
+        return [
+          Math.round(c1[0] + (c2[0] - c1[0]) * k),
+          Math.round(c1[1] + (c2[1] - c1[1]) * k),
+          Math.round(c1[2] + (c2[2] - c1[2]) * k)
+        ];
+      }
+
+      function rgbStr(c, a = 1) {
+        return a >= 0.999 ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+      }
+
+      // Color Palettes for 3D Diamond-Mosaic Bouquet
+      const PAL = {
+        crimson: [hexToRgb('#3B0312'), hexToRgb('#7D0824'), hexToRgb('#C41338'), hexToRgb('#F2385E'), hexToRgb('#FFC2D1')],
+        velvet:  [hexToRgb('#470A24'), hexToRgb('#8C1642'), hexToRgb('#CE3566'), hexToRgb('#F2789E'), hexToRgb('#FFE1EB')],
+        blush:   [hexToRgb('#8E445A'), hexToRgb('#C97990'), hexToRgb('#EBB0BF'), hexToRgb('#FAE0E6'), hexToRgb('#FFF8FA')],
+        leaf:    [hexToRgb('#091C15'), hexToRgb('#133628'), hexToRgb('#225740'), hexToRgb('#3F7E60'), hexToRgb('#C7AE76')],
+        wrap:    [hexToRgb('#09050C'), hexToRgb('#140C1A'), hexToRgb('#23162B'), hexToRgb('#382442'), hexToRgb('#593D64')],
+        gold:    [hexToRgb('#7E521C'), hexToRgb('#B8843B'), hexToRgb('#E5BE74'), hexToRgb('#F8E2AF'), hexToRgb('#FFF8E4')],
+        ribbon:  [hexToRgb('#6E3440'), hexToRgb('#A95B68'), hexToRgb('#D9919A'), hexToRgb('#F4C9C1'), hexToRgb('#FFF4EE')]
+      };
+
+      function samplePalette(stops, t) {
+        const clamped = clamp(t, 0, 1);
+        const scaled = clamped * (stops.length - 1);
+        const i = Math.min(stops.length - 2, Math.floor(scaled));
+        return mixRgb(stops[i], stops[i + 1], scaled - i);
+      }
+
+      // =========================================================================
+      // PROCEDURAL 3D DIAMOND-MOSAIC BOUQUET BUILDER (~900 Faceted Crystals)
+      // =========================================================================
+      const facets = [];
+
+      function buildBouquetFacets() {
+        facets.length = 0;
+        const rand = mulberry32(20261221);
+
+        // Directional top-left champagne lighting vector
+        const lx = -0.58, ly = -0.68, lz = 0.45;
+
+        function addFacet(opts) {
+          const {
+            tx, ty, rx, ry, rot = 0,
+            palette, shade, spec = 0,
+            wave = 0, order = 0,
+            edgeGold = false,
+            isDew = false
+          } = opts;
+
+          const baseRgb = samplePalette(palette, shade);
+          const litRgb  = samplePalette(palette, clamp(shade + 0.24 + spec * 0.2, 0, 1));
+          const darkRgb = samplePalette(palette, clamp(shade - 0.18, 0, 1));
+
+          // Scatter origin across & beyond screen in dramatic radial/spiral constellation
+          const angle = Math.atan2(ty, tx) + (rand() - 0.5) * 1.45;
+          const dist = 340 + rand() * 340;
+          const sx = Math.cos(angle) * dist + (rand() - 0.5) * 140;
+          const sy = Math.sin(angle) * dist + (rand() - 0.5) * 140;
+
+          // Parting target for Stage 2 atmospheric backdrop
+          const side = tx < 0 ? -1 : 1;
+          const spreadFactor = 1.42 + rand() * 0.28;
+          const px = tx * spreadFactor + side * (58 + rand() * 44);
+          const py = ty * 1.24 + 54 + (rand() - 0.5) * 28;
+
+          facets.push({
+            tx, ty,
+            sx, sy,
+            px, py,
+            rx, ry,
+            rot,
+            sRot: rot + (rand() - 0.5) * Math.PI * 3.2,
+            baseColor: rgbStr(baseRgb),
+            litColor: rgbStr(litRgb),
+            darkColor: rgbStr(darkRgb),
+            strokeColor: edgeGold ? 'rgba(255, 232, 178, 0.72)' : (spec > 0.55 ? 'rgba(255, 244, 224, 0.42)' : 'rgba(255, 255, 255, 0.10)'),
+            spec,
+            wave,
+            order,
+            isDew,
+            tStart: 0,
+            dur: 0.40 + rand() * 0.08,
+            snapped: false,
+            snapFlash: 0,
+            twinklePhase: rand() * Math.PI * 2,
+            shimmerOffset: (tx * 0.55 + ty * 0.45) / 260
+          });
+        }
+
+        // --- WAVE 0: BACK COUTURE BLACK & GOLD PLEATED WRAPPING FAN ---
+        function buildBackWrap() {
+          // 3 sculptural pleated sheets behind the flowers
+          const sheets = [
+            // Left wing sheet
+            { x0: -124, y0: -186, x1: -20, y1: -162, x2: -10, y2: 36, x3: -134, y3: -12, nx: 7, ny: 9, shadeBias: 0.48 },
+            // Center crown sheet
+            { x0: -68, y0: -208, x1: 68, y1: -206, x2: 72, y2: 20, x3: -72, y3: 20, nx: 8, ny: 9, shadeBias: 0.34 },
+            // Right wing sheet
+            { x0: 20, y0: -162, x1: 124, y1: -182, x2: 134, y2: -10, x3: 10, y3: 36, nx: 7, ny: 9, shadeBias: 0.24 }
+          ];
+
+          sheets.forEach((s, si) => {
+            for (let iy = 0; iy < s.ny; iy++) {
+              const v = iy / (s.ny - 1);
+              for (let ix = 0; ix < s.nx; ix++) {
+                const u = ix / (s.nx - 1);
+                // Bilinear interpolation
+                const topX = lerp(s.x0, s.x1, u);
+                const topY = lerp(s.y0, s.y1, u);
+                const botX = lerp(s.x3, s.x2, u);
+                const botY = lerp(s.y3, s.y2, u);
+                const x = lerp(topX, botX, v);
+                const y = lerp(topY, botY, v);
+
+                // Skip interior facets completely hidden behind the dense floral dome
+                const distFromDome = Math.hypot(x / 108, (y + 52) / 96);
+                if (distFromDome < 0.78 && v > 0.16 && v < 0.88) continue;
+
+                const isTopGoldBorder = iy === 0;
+                const isSideGoldBorder = (si === 0 && ix === 0) || (si === 2 && ix === s.nx - 1) || (si === 1 && (ix === 0 || ix === s.nx - 1) && iy < 4);
+                const isGold = isTopGoldBorder || isSideGoldBorder;
+
+                const foldLight = clamp(s.shadeBias + (1 - u) * 0.22 + (1 - v) * 0.22, 0.12, 0.85);
+                addFacet({
+                  tx: x,
+                  ty: y,
+                  rx: isGold ? 6.2 : 10.5,
+                  ry: isGold ? 6.2 : 12.2,
+                  rot: (si === 0 ? -0.22 : si === 2 ? 0.22 : 0) + (rand() - 0.5) * 0.08,
+                  palette: isGold ? PAL.gold : PAL.wrap,
+                  shade: isGold ? clamp(0.55 + (1 - u) * 0.35, 0.4, 0.96) : foldLight,
+                  spec: isGold ? 0.78 : 0.16,
+                  wave: 0,
+                  order: v * 0.6 + Math.abs(u - 0.5) * 0.4,
+                  edgeGold: isGold
+                });
+              }
+            }
+          });
+        }
+
+        // --- WAVE 0.5: VELVET EMERALD FOLIAGE LEAVES ---
+        function buildLeaves() {
+          const leafConfigs = [
+            { x: -102, y: -118, ang: -2.42, len: 54 },
+            { x: -116, y: -42,  ang: -2.82, len: 52 },
+            { x: -104, y: 12,   ang: 2.75,  len: 48 },
+            { x: -46,  y: -158, ang: -1.92, len: 52 },
+            { x: 46,   y: -158, ang: -1.22, len: 52 },
+            { x: 102,  y: -116, ang: -0.72, len: 54 },
+            { x: 118,  y: -40,  ang: -0.32, len: 52 },
+            { x: 104,  y: 12,   ang: 0.38,  len: 48 },
+            { x: -72,  y: 26,   ang: 2.38,  len: 42 },
+            { x: 72,   y: 26,   ang: 0.74,  len: 42 }
+          ];
+
+          leafConfigs.forEach((lf, li) => {
+            const steps = 6;
+            for (let i = 0; i < steps; i++) {
+              const t = i / (steps - 1);
+              const d = t * lf.len;
+              const widthFactor = Math.sin(t * Math.PI);
+              const bx = lf.x + Math.cos(lf.ang) * d;
+              const by = lf.y + Math.sin(lf.ang) * d;
+              const perpX = -Math.sin(lf.ang);
+              const perpY = Math.cos(lf.ang);
+
+              // Center vein diamond + optional side lobe diamonds
+              const rows = widthFactor > 0.55 ? [-1, 0, 1] : [0];
+              rows.forEach((r) => {
+                const px = bx + perpX * r * 6.5 * widthFactor;
+                const py = by + perpY * r * 6.5 * widthFactor;
+                const dot = clamp((px * lx + py * ly) / 220 + 0.5, 0, 1);
+                const isGoldTip = (i === steps - 1 && r === 0);
+                addFacet({
+                  tx: px,
+                  ty: py,
+                  rx: (5.2 + widthFactor * 4.2) * (r === 0 ? 1 : 0.75),
+                  ry: 4.5 + widthFactor * 2.4,
+                  rot: lf.ang + r * 0.22,
+                  palette: isGoldTip ? PAL.gold : PAL.leaf,
+                  shade: isGoldTip ? 0.72 : clamp(0.24 + dot * 0.45 + (1 - Math.abs(r)) * 0.14, 0.14, 0.84),
+                  spec: isGoldTip ? 0.65 : 0.22,
+                  wave: 0,
+                  order: 0.65 + (li / leafConfigs.length) * 0.3 + t * 0.15,
+                  edgeGold: isGoldTip
+                });
+              });
+            }
+          });
+        }
+
+        // --- WAVE 1 & 2: SCULPTED TULIPS & 3D-SHADED ROSES ---
+        function addTulip(cx0, cy0, scale, tilt, palette, wave, baseOrder) {
+          const cosT = Math.cos(tilt);
+          const sinT = Math.sin(tilt);
+          function toWorld(lx0, ly0) {
+            return [cx0 + (lx0 * cosT - ly0 * sinT) * scale, cy0 + (lx0 * sinT + ly0 * cosT) * scale];
+          }
+
+          // 3 cupped petal columns: left outer, right outer, center cupped crown
+          const cols = [
+            { xOff: -12, yShift: 2,  curve: -0.35, count: 6, shadeOff: 0.08 },
+            { xOff: 12,  yShift: 2,  curve: 0.35,  count: 6, shadeOff: -0.06 },
+            { xOff: 0,   yShift: -5, curve: 0,     count: 7, shadeOff: 0.14 }
+          ];
+
+          cols.forEach((col, ci) => {
+            for (let i = 0; i < col.count; i++) {
+              const t = i / (col.count - 1); // 0 = base cup, 1 = glowing upper petal rim
+              const cupBow = Math.sin(t * Math.PI) * 7 * (col.curve === 0 ? 0 : Math.sign(col.curve));
+              const lx0 = col.xOff * (0.45 + 0.65 * Math.sin(t * Math.PI * 0.78)) + cupBow;
+              const ly0 = 18 - t * 40 + col.yShift;
+              const [wx, wy] = toWorld(lx0, ly0);
+
+              const nx = (lx0 / 24) * cosT;
+              const ny = (-t * 0.8) * cosT;
+              const light = clamp(0.42 + (nx * lx + ny * ly) * 0.48 + t * 0.34 + col.shadeOff, 0.12, 0.96);
+
+              addFacet({
+                tx: wx,
+                ty: wy,
+                rx: (6.4 + Math.sin(t * Math.PI) * 3.4) * scale,
+                ry: (8.8 + (1 - t) * 2.2) * scale,
+                rot: tilt + col.curve * (1 - t * 0.5),
+                palette,
+                shade: light,
+                spec: t > 0.72 ? 0.68 : 0.28,
+                wave,
+                order: baseOrder + ci * 0.05 + t * 0.12
+              });
+            }
+          });
+        }
+
+        function addRose(cx0, cy0, radius, palette, wave, baseOrder, count) {
+          const goldenAngle = 2.39996323;
+          // Draw outer-to-inner or inner-to-outer; for proper 3D overlap in Canvas, outer petals behind inner bud!
+          for (let idx = count - 1; idx >= 0; idx--) {
+            const norm = idx / count; // 0 = center bud, 1 = outer flaring petals
+            const r = Math.pow(norm, 0.62) * radius;
+            const theta = idx * goldenAngle + (cx0 * 0.05);
+
+            const ox = Math.cos(theta) * r;
+            const oy = Math.sin(theta) * r * 0.92; // gentle foreshortening for bouquet dome
+            const wx = cx0 + ox;
+            const wy = cy0 + oy;
+
+            // 3D hemisphere normal for lush sculptural rose shading
+            const nx = ox / (radius * 1.15);
+            const ny = oy / (radius * 1.15);
+            const nz = Math.sqrt(Math.max(0.08, 1 - nx * nx - ny * ny));
+            const ndotl = nx * lx + ny * ly + nz * lz;
+
+            // Deep velvety core at center, bright silky petal rim highlights on whorls
+            const whorlBand = 0.5 + 0.5 * Math.sin(norm * Math.PI * 5.5);
+            const radialLift = 0.14 + norm * 0.42 + whorlBand * 0.16;
+            const shade = clamp(radialLift + ndotl * 0.42, 0.06, 0.96);
+            const spec = clamp((ndotl - 0.32) * 1.45 + (norm > 0.45 && whorlBand > 0.7 ? 0.25 : 0), 0, 1);
+
+            const facetScale = 0.62 + norm * 0.72;
+            addFacet({
+              tx: wx,
+              ty: wy,
+              rx: (5.2 + radius * 0.085) * facetScale,
+              ry: (3.9 + radius * 0.062) * facetScale,
+              rot: theta + Math.PI * 0.5, // tangential petal alignment!
+              palette,
+              shade,
+              spec,
+              wave,
+              order: baseOrder + (1 - norm) * 0.22 // outer petals snap, then inner spirals lock in!
+            });
+          }
+        }
+
+        // --- WAVE 3: FRONT COUTURE BLACK & GOLD EMBOSSED WRAPPING CONE ---
+        function buildFrontWrap() {
+          // Left diagonal overlapping front couture sheet (upper waist collar)
+          const rowsU = 9;
+          for (let iy = 0; iy < rowsU; iy++) {
+            const v = iy / (rowsU - 1); // 0 = top diagonal edge, 1 = waist (y = 118)
+            const yLeft  = lerp(12, 118, v);
+            const yRight = lerp(52, 118, v);
+            const xLeft  = lerp(-108, -28, v);
+            const xRight = lerp(22, 26, v);
+            const cols = Math.max(4, Math.round(lerp(9, 5, v)));
+            for (let ix = 0; ix < cols; ix++) {
+              const u = ix / (cols - 1);
+              const x = lerp(xLeft, xRight, u);
+              const y = lerp(yLeft, yRight, u);
+              const isGoldBorder = (iy === 0) || (ix === cols - 1 && iy < 6) || (ix === 0 && iy < 7);
+              const isEmbossedGold = !isGoldBorder && ((ix + iy) % 4 === 0 && iy > 1 && iy < rowsU - 1);
+
+              addFacet({
+                tx: x,
+                ty: y,
+                rx: isGoldBorder ? 5.6 : (isEmbossedGold ? 4.4 : 9.4),
+                ry: isGoldBorder ? 5.6 : (isEmbossedGold ? 4.4 : 10.2),
+                rot: 0.24,
+                palette: (isGoldBorder || isEmbossedGold) ? PAL.gold : PAL.wrap,
+                shade: isGoldBorder ? clamp(0.62 + (1 - u) * 0.32, 0.5, 0.96) : (isEmbossedGold ? 0.72 : clamp(0.42 + (1 - u) * 0.24 - v * 0.14, 0.14, 0.72)),
+                spec: isGoldBorder ? 0.85 : (isEmbossedGold ? 0.7 : 0.22),
+                wave: 3,
+                order: v * 0.45 + u * 0.15,
+                edgeGold: isGoldBorder
+              });
+            }
+          }
+
+          // Right diagonal overlapping front couture sheet
+          for (let iy = 0; iy < rowsU; iy++) {
+            const v = iy / (rowsU - 1);
+            const yLeft  = lerp(48, 118, v);
+            const yRight = lerp(12, 118, v);
+            const xLeft  = lerp(-10, -24, v);
+            const xRight = lerp(108, 28, v);
+            const cols = Math.max(4, Math.round(lerp(8, 5, v)));
+            for (let ix = 0; ix < cols; ix++) {
+              const u = ix / (cols - 1);
+              if (u < 0.26 && v > 0.3) continue; // natural overlap with left sheet
+              const x = lerp(xLeft, xRight, u);
+              const y = lerp(yLeft, yRight, u);
+              const isGoldBorder = (iy === 0) || (ix === cols - 1 && iy < 7);
+              const isEmbossedGold = !isGoldBorder && ((ix + iy) % 4 === 1 && iy > 1 && iy < rowsU - 1);
+
+              addFacet({
+                tx: x,
+                ty: y,
+                rx: isGoldBorder ? 5.6 : (isEmbossedGold ? 4.4 : 9.2),
+                ry: isGoldBorder ? 5.6 : (isEmbossedGold ? 4.4 : 10.0),
+                rot: -0.24,
+                palette: (isGoldBorder || isEmbossedGold) ? PAL.gold : PAL.wrap,
+                shade: isGoldBorder ? clamp(0.54 + (1 - u) * 0.26, 0.44, 0.88) : (isEmbossedGold ? 0.64 : clamp(0.28 + (1 - u) * 0.22 - v * 0.1, 0.10, 0.56)),
+                spec: isGoldBorder ? 0.76 : (isEmbossedGold ? 0.62 : 0.18),
+                wave: 3,
+                order: 0.25 + v * 0.45 + (1 - u) * 0.12,
+                edgeGold: isGoldBorder
+              });
+            }
+          }
+
+          // Lower Flared Stem Cone (y = 122 to 232)
+          const rowsL = 8;
+          for (let iy = 0; iy < rowsL; iy++) {
+            const v = iy / (rowsL - 1);
+            const y = lerp(126, 228, v);
+            const halfW = lerp(24, 52, v);
+            const cols = Math.round(lerp(5, 8, v));
+            for (let ix = 0; ix < cols; ix++) {
+              const u = ix / (cols - 1);
+              const x = lerp(-halfW, halfW, u);
+              const yCurve = y + Math.cos((u - 0.5) * Math.PI) * 8 * v;
+              const isGoldHem = (iy === rowsL - 1) || (ix === 0) || (ix === cols - 1);
+              const isEmbossed = !isGoldHem && (ix + iy) % 3 === 0 && iy > 1;
+
+              addFacet({
+                tx: x,
+                ty: yCurve,
+                rx: isGoldHem ? 5.2 : (isEmbossed ? 4.2 : 8.6),
+                ry: isGoldHem ? 5.2 : (isEmbossed ? 4.2 : 9.5),
+                rot: (u - 0.5) * 0.32,
+                palette: (isGoldHem || isEmbossed) ? PAL.gold : PAL.wrap,
+                shade: isGoldHem ? clamp(0.55 + (1 - u) * 0.34, 0.42, 0.94) : (isEmbossed ? 0.66 : clamp(0.36 + (1 - u) * 0.26 - v * 0.12, 0.1, 0.68)),
+                spec: isGoldHem ? 0.78 : (isEmbossed ? 0.6 : 0.18),
+                wave: 3,
+                order: 0.55 + v * 0.45,
+                edgeGold: isGoldHem
+              });
+            }
+          }
+        }
+
+        // --- WAVE 4: SHIMMERING ROSE-GOLD SATIN RIBBON BOW ---
+        function buildRibbonBow() {
+          const waistY = 119;
+
+          // Satin Waist Band
+          for (let i = 0; i < 9; i++) {
+            const u = i / 8;
+            const x = lerp(-29, 29, u);
+            const curveY = waistY + Math.sin(u * Math.PI) * 3.5;
+            addFacet({
+              tx: x,
+              ty: curveY,
+              rx: 6.4,
+              ry: 6.2,
+              rot: 0,
+              palette: PAL.ribbon,
+              shade: clamp(0.44 + Math.sin(u * Math.PI) * 0.44 + (1 - u) * 0.12, 0.25, 0.96),
+              spec: 0.72,
+              wave: 4,
+              order: Math.abs(u - 0.5) * 0.25
+            });
+          }
+
+          // Flowing Satin Ribbon Tails (Left & Right)
+          [-1, 1].forEach((side) => {
+            const steps = 13;
+            for (let i = 0; i < steps; i++) {
+              const t = i / (steps - 1);
+              const x = side * (11 + t * 44 + Math.sin(t * Math.PI * 1.2) * 12);
+              const y = waistY + 8 + t * 112;
+              const width = lerp(7.5, 11.5, t);
+              const sheen = 0.5 + 0.5 * Math.sin(t * Math.PI * 2.2 - (side < 0 ? 0.4 : 1.1));
+              const isEdge = i === steps - 1;
+
+              [-1, 1].forEach((sub) => {
+                addFacet({
+                  tx: x + sub * width * 0.34,
+                  ty: y + (isEdge && sub === side ? 5 : 0),
+                  rx: 5.4 + t * 1.4,
+                  ry: 7.4,
+                  rot: side * (0.28 + Math.cos(t * Math.PI) * 0.14),
+                  palette: sub === -1 && side === -1 ? PAL.gold : PAL.ribbon,
+                  shade: clamp(0.32 + sheen * 0.52 + (side < 0 ? 0.1 : -0.04), 0.2, 0.96),
+                  spec: sheen > 0.65 ? 0.85 : 0.42,
+                  wave: 4,
+                  order: 0.28 + t * 0.42
+                });
+              });
+            }
+          });
+
+          // Sculpted Left & Right Satin Bow Loops
+          [-1, 1].forEach((side) => {
+            const loopPts = 18;
+            for (let i = 0; i < loopPts; i++) {
+              const a = (i / loopPts) * Math.PI * 2;
+              const loopX = side * (10 + (0.52 - 0.48 * Math.cos(a)) * 68);
+              const loopY = waistY + Math.sin(a) * (16 + (0.5 - 0.5 * Math.cos(a)) * 16) - 2;
+              const isUpperCrease = Math.sin(a) < 0;
+              const sheen = clamp(0.42 + (isUpperCrease ? 0.32 : -0.10) + (side < 0 ? 0.14 : 0) + Math.abs(Math.sin(a)) * 0.22, 0.22, 0.98);
+
+              addFacet({
+                tx: loopX,
+                ty: loopY,
+                rx: 6.8 + Math.abs(Math.sin(a)) * 1.8,
+                ry: 5.8,
+                rot: Math.atan2(Math.cos(a) * 0.7, side * Math.sin(a)),
+                palette: PAL.ribbon,
+                shade: sheen,
+                spec: isUpperCrease ? 0.82 : 0.42,
+                wave: 4,
+                order: 0.14 + (i / loopPts) * 0.34,
+                edgeGold: i % 4 === 0
+              });
+            }
+
+            // Inner loop satin highlight fill
+            for (let j = 0; j < 6; j++) {
+              const t = (j + 1) / 7;
+              addFacet({
+                tx: side * (18 + t * 44),
+                ty: waistY - 2 + (j % 2 === 0 ? -4 : 5),
+                rx: 7.4,
+                ry: 5.2,
+                rot: side * (j % 2 === 0 ? -0.18 : 0.18),
+                palette: PAL.ribbon,
+                shade: clamp(0.28 + t * 0.34, 0.22, 0.76),
+                spec: 0.45,
+                wave: 4,
+                order: 0.20 + t * 0.24
+              });
+            }
+          });
+
+          // Central Pillowed Rose-Gold Knot
+          const knotCoords = [
+            [-6, -5], [6, -5], [0, -7],
+            [-7, 2],  [7, 2],  [0, 0],
+            [-5, 7],  [5, 7],  [0, 6]
+          ];
+          knotCoords.forEach(([kx, ky], idx) => {
+            const isCenter = idx === 5;
+            addFacet({
+              tx: kx,
+              ty: waistY + ky,
+              rx: isCenter ? 7.6 : 5.8,
+              ry: isCenter ? 7.2 : 5.6,
+              rot: Math.PI * 0.25,
+              palette: isCenter ? PAL.gold : PAL.ribbon,
+              shade: clamp(0.62 - (kx + ky) * 0.03 + (isCenter ? 0.28 : 0), 0.35, 0.99),
+              spec: 0.92,
+              wave: 4,
+              order: 0.52 + idx * 0.02,
+              edgeGold: isCenter
+            });
+          });
+        }
+
+        // --- BUILD IN STRICT BACK-TO-FRONT PAINTERS ORDER ---
+        buildBackWrap();
+        buildLeaves();
+
+        // 4 Sculpted Tulips (Wave 1)
+        addTulip(-76, -138, 0.98, -0.34, PAL.blush,   1, 0.00);
+        addTulip(54,  -146, 1.00,  0.22, PAL.crimson, 1, 0.12);
+        addTulip(-112, -74, 0.90, -0.56, PAL.velvet,  1, 0.24);
+        addTulip(112,  -76, 0.90,  0.54, PAL.blush,   1, 0.36);
+
+        // Back/Outer Roses (Wave 1)
+        addRose(-24, -124, 39, PAL.velvet,  1, 0.46, 34);
+        addRose(28,  -108, 37, PAL.blush,   1, 0.58, 32);
+        addRose(-68,  -72, 42, PAL.crimson, 1, 0.70, 38);
+        addRose(70,   -66, 42, PAL.crimson, 1, 0.82, 38);
+
+        // Mid & Foreground Hero Roses (Wave 2)
+        addRose(-92, -16, 33, PAL.velvet,  2, 0.02, 28);
+        addRose(92,  -14, 33, PAL.blush,   2, 0.12, 28);
+        addRose(-48, -16, 43, PAL.blush,   2, 0.24, 40);
+        addRose(48,  -14, 44, PAL.velvet,  2, 0.38, 40);
+        addRose(0,   -66, 51, PAL.crimson, 2, 0.54, 52); // Grand Center Crimson Hero
+        addRose(0,     4, 43, PAL.crimson, 2, 0.74, 40); // Lower Foreground Hero
+
+        // Front Couture Embossed Wrapping Cone & Rose-Gold Satin Ribbon Bow
+        buildFrontWrap();
+        buildRibbonBow();
+
+        // Diamond Dewdrop & Gold Filigree Sparkle Accents nestled across blooms (Wave 4)
+        const dewdrops = [
+          [-48, -148], [16, -152], [-96, -104], [94, -104],
+          [-46, -98],  [46, -96],  [-20, -34],  [24, -32],
+          [-78, -36],  [78, -34],  [-26, 24],   [28, 24],
+          [-64, 14],   [64, 14],   [0, -112],   [-106, -44],
+          [106, -44],  [-34, -70], [34, -68],   [0, -24]
+        ];
+        dewdrops.forEach(([dx, dy], i) => {
+          addFacet({
+            tx: dx,
+            ty: dy,
+            rx: 4.4 + (i % 3) * 0.9,
+            ry: 4.4 + (i % 3) * 0.9,
+            rot: Math.PI * 0.25,
+            palette: i % 2 === 0 ? PAL.gold : PAL.blush,
+            shade: 0.94,
+            spec: 1.0,
+            wave: 4,
+            order: 0.65 + (i / dewdrops.length) * 0.35,
+            edgeGold: true,
+            isDew: true
+          });
+        });
+
+        // Assign crisp rhythmic mechanical-crystal ("tick-tick-tick") staggered cadence
+        // Waves 0..4 span ~0.00s to ~2.35s, finishing smoothly around ~2.80s
+        const waveWindows = [
+          [0.02, 0.56], // Wave 0: Back wrap & leaves
+          [0.44, 1.24], // Wave 1: Tulips & outer roses
+          [1.04, 1.78], // Wave 2: Hero roses
+          [1.56, 2.08], // Wave 3: Front embossed wrap cone
+          [1.92, 2.40]  // Wave 4: Rose-gold satin ribbon bow & diamond dewdrops
+        ];
+
+        const tickInterval = 0.034; // crisp 34ms rhythmic pulse steps
+        facets.forEach((f) => {
+          const [w0, w1] = waveWindows[f.wave] || [0, 1];
+          const rawStart = lerp(w0, w1, clamp(f.order, 0, 1));
+          // Quantize onto crisp rhythmic tick grid for tactile mechanical-crystal cadence
+          f.tStart = Math.round(rawStart / tickInterval) * tickInterval;
+        });
+      }
+
+      // =========================================================================
+      // AMBIENT PARTICLES: VOLUMETRIC RAYS, GOLD-DUST BOKEH, PETALS, HEARTS
+      // =========================================================================
+      const bokehList = [];
+      const ambientPetals = [];
+      const burstPetals = [];
+      const sparkles = [];
+      const miniHearts = [];
+      const shockwaves = [];
+
+      function initAtmosphere() {
+        bokehList.length = 0;
+        ambientPetals.length = 0;
+
+        // Floating champagne-gold & rose bokeh orbs (multi-depth)
+        const bokehCount = W < 600 ? 34 : 52;
+        for (let i = 0; i < bokehCount; i++) {
+          const depth = Math.random();
+          bokehList.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 4 + depth * (W < 600 ? 18 : 26),
+            vx: (Math.random() - 0.35) * (6 + depth * 12),
+            vy: -(4 + depth * 11),
+            alpha: 0.08 + (1 - depth) * 0.24,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.6 + Math.random() * 1.4,
+            rose: Math.random() < 0.28
+          });
+        }
+
+        // Luminous drifting velvet rose petals
+        const petalCount = W < 600 ? 13 : 20;
+        for (let i = 0; i < petalCount; i++) {
+          ambientPetals.push(createDriftingPetal(true));
+        }
+      }
+
+      function createDriftingPetal(randomY = false) {
+        const palPick = Math.random();
+        const colorA = palPick < 0.5 ? '#C4183C' : (palPick < 0.82 ? '#DF4B76' : '#F2B2C2');
+        const colorB = palPick < 0.5 ? '#59051A' : (palPick < 0.82 ? '#7D1438' : '#A8556C');
+        return {
+          x: Math.random() * (W + 140) - 70,
+          y: randomY ? Math.random() * H : -30 - Math.random() * 60,
+          size: 7 + Math.random() * 9,
+          vx: 10 + Math.random() * 18,
+          vy: 14 + Math.random() * 20,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 1.2,
+          flip: Math.random() * Math.PI * 2,
+          vFlip: 1.1 + Math.random() * 1.6,
+          swayPhase: Math.random() * Math.PI * 2,
+          alpha: 0.28 + Math.random() * 0.38,
+          colorA,
+          colorB
+        };
+      }
+
+      function spawnBurstPetal(x, y) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 130 + Math.random() * 340;
+        const palPick = Math.random();
+        const colorA = palPick < 0.45 ? '#D81942' : (palPick < 0.78 ? '#EC5B85' : '#FAD0DA');
+        const colorB = palPick < 0.45 ? '#5C041A' : (palPick < 0.78 ? '#87163C' : '#B5637A');
+        burstPetals.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 40,
+          swirl: (Math.random() < 0.5 ? -1 : 1) * (0.8 + Math.random() * 1.6),
+          size: 8 + Math.random() * 12,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 4.2,
+          flip: Math.random() * Math.PI * 2,
+          vFlip: 2.2 + Math.random() * 3.0,
+          life: 0,
+          maxLife: 2.4 + Math.random() * 2.0,
+          colorA,
+          colorB
+        });
+      }
+
+      function spawnSparkle(x, y, speedMin, speedMax, goldBias = 0.78) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = lerp(speedMin, speedMax, Math.random());
+        sparkles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 2.2 + Math.random() * 4.8,
+          life: 0,
+          maxLife: 0.65 + Math.random() * 1.25,
+          gold: Math.random() < goldBias,
+          twinkle: Math.random() * Math.PI * 2
+        });
+      }
+
+      function spawnMiniHeart(x, y, isBurst = false) {
+        const spriteIdx = Math.random() < 0.42 ? 0 : (Math.random() < 0.58 ? 1 : 2);
+        if (isBurst) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 45 + Math.random() * 175;
+          miniHearts.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 55,
+            size: 13 + Math.random() * 15,
+            rot: (Math.random() - 0.5) * 0.55,
+            swayPhase: Math.random() * Math.PI * 2,
+            swayAmp: 12 + Math.random() * 18,
+            life: 0,
+            maxLife: 1.7 + Math.random() * 1.3,
+            spriteIdx,
+            burst: true
+          });
+        } else {
+          miniHearts.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 16,
+            vy: -(22 + Math.random() * 34),
+            size: 11 + Math.random() * 15,
+            rot: (Math.random() - 0.5) * 0.36,
+            swayPhase: Math.random() * Math.PI * 2,
+            swayAmp: 10 + Math.random() * 16,
+            life: 0,
+            maxLife: 3.0 + Math.random() * 2.4,
+            spriteIdx,
+            burst: false
+          });
+        }
+      }
+
+      // =========================================================================
+      // STAGE 2 TRIGGER ("BOOM" ROYAL BLOOM) & INTERACTIVE TAPS
+      // =========================================================================
+      function triggerRoyalReveal() {
+        if (stage !== 1) return;
+        stage = 2;
+        revealTime = performance.now();
+        canvas.style.cursor = 'default';
+
+        // Play silky velvety crystalline chime
+        playRoyalRevealChime();
+
+        // Luminous radial golden & rose-gold shockwaves
+        shockwaves.push({
+          x: cx,
+          y: cy - 12 * bScale,
+          r: 18,
+          maxR: Math.max(W, H) * 0.92,
+          life: 0,
+          maxLife: 1.45,
+          color: '255, 224, 162',
+          width: 4.5,
+          flash: true
+        });
+        shockwaves.push({
+          x: cx,
+          y: cy - 12 * bScale,
+          r: 10,
+          maxR: Math.max(W, H) * 0.68,
+          life: 0,
+          maxLife: 1.15,
+          color: '238, 108, 146',
+          width: 2.5,
+          flash: false
+        });
+
+        // Dramatic burst of swirling velvet petals
+        const pCount = W < 600 ? 44 : 62;
+        for (let i = 0; i < pCount; i++) {
+          spawnBurstPetal(cx + (Math.random() - 0.5) * 44, cy - 20 * bScale + (Math.random() - 0.5) * 44);
+        }
+
+        // Golden & rose stardust explosion
+        const sCount = W < 600 ? 95 : 140;
+        for (let i = 0; i < sCount; i++) {
+          spawnSparkle(cx, cy - 15 * bScale, 60, 420, 0.76);
+        }
+
+        // Initial welcoming bloom of glowing mini-hearts
+        for (let i = 0; i < 22; i++) {
+          spawnMiniHeart(
+            cx + (Math.random() - 0.5) * Math.min(W * 0.55, 360),
+            cy + (Math.random() - 0.5) * Math.min(H * 0.35, 220),
+            true
+          );
+        }
+
+        // Reveal the centered royal showcase cleanly right after the golden flash crests
+        setTimeout(() => {
+          revealEl.classList.add('active');
+          revealEl.setAttribute('aria-hidden', 'false');
+        }, 160);
+      }
+
+      function spawnLuxuryTapBurst(x, y) {
+        playTapSparkleChime();
+
+        shockwaves.push({
+          x,
+          y,
+          r: 4,
+          maxR: 92,
+          life: 0,
+          maxLife: 0.68,
+          color: '248, 214, 146',
+          width: 1.8,
+          flash: false
+        });
+
+        const hCount = W < 600 ? 11 : 14;
+        for (let i = 0; i < hCount; i++) {
+          spawnMiniHeart(x, y, true);
+        }
+
+        const sCount = W < 600 ? 24 : 34;
+        for (let i = 0; i < sCount; i++) {
+          spawnSparkle(x, y, 32, 195, 0.82);
+        }
+      }
+
+      function isInsideBouquet(px, py) {
+        const dx = (px - cx) / (155 * bScale);
+        const dy = (py - (cy + 4 * bScale)) / (248 * bScale);
+        return (dx * dx + dy * dy) <= 1.22;
+      }
+
+      // Pointer Events (unified touch & mouse, native cursor only)
+      canvas.addEventListener('pointermove', (e) => {
+        if (stage === 1) {
+          const hit = isInsideBouquet(e.clientX, e.clientY);
+          if (hit !== hoverBouquet) {
+            hoverBouquet = hit;
+            canvas.style.cursor = hit ? 'pointer' : 'default';
+          }
+        }
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const x = e.clientX;
+        const y = e.clientY;
+
+        if (stage === 1) {
+          const elapsed = (performance.now() - stageStartTime) * 0.001;
+          if (isInsideBouquet(x, y) && elapsed > 0.55) {
+            triggerRoyalReveal();
+          } else if (assembled && elapsed > 2.6) {
+            // Generous tap tolerance once assembled so mobile taps near the bouquet glow still feel magical
+            const dist = Math.hypot(x - cx, y - cy);
+            if (dist < Math.max(210 * bScale, Math.min(W, H) * 0.42)) {
+              triggerRoyalReveal();
+            }
+          }
+        } else {
+          spawnLuxuryTapBurst(x, y);
+        }
+      });
+
+      // =========================================================================
+      // DRAWING HELPERS
+      // =========================================================================
+      function easeOutBack(t) {
+        const c1 = 1.62;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function drawDiamondFacet(x, y, rx, ry, rot, baseColor, litColor, strokeColor, alpha, flash) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        if (alpha < 0.995) ctx.globalAlpha = alpha;
+
+        // Full diamond body
+        ctx.beginPath();
+        ctx.moveTo(0, -ry);
+        ctx.lineTo(rx, 0);
+        ctx.lineTo(0, ry);
+        ctx.lineTo(-rx, 0);
+        ctx.closePath();
+        ctx.fillStyle = baseColor;
+        ctx.fill();
+
+        // Top-left 3D crystal bevel plane
+        ctx.beginPath();
+        ctx.moveTo(0, -ry);
+        ctx.lineTo(rx * 0.25, -ry * 0.12);
+        ctx.lineTo(-rx * 0.12, ry * 0.22);
+        ctx.lineTo(-rx, 0);
+        ctx.closePath();
+        ctx.fillStyle = litColor;
+        ctx.fill();
+
+        // Subtle crystalline rim catch-light
+        ctx.beginPath();
+        ctx.moveTo(-rx, 0);
+        ctx.lineTo(0, -ry);
+        ctx.lineTo(rx, 0);
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 0.75;
+        ctx.stroke();
+
+        // Crisp 4-point snap / shimmer diamond glint
+        if (flash > 0.04) {
+          const gs = Math.max(rx, ry) * (1.25 + flash * 1.1);
+          ctx.globalAlpha = clamp(flash * alpha, 0, 1);
+          ctx.fillStyle = '#FFF9E8';
+          ctx.beginPath();
+          ctx.moveTo(0, -gs);
+          ctx.lineTo(gs * 0.16, -gs * 0.16);
+          ctx.lineTo(gs, 0);
+          ctx.lineTo(gs * 0.16, gs * 0.16);
+          ctx.lineTo(0, gs);
+          ctx.lineTo(-gs * 0.16, gs * 0.16);
+          ctx.lineTo(-gs, 0);
+          ctx.lineTo(-gs * 0.16, -gs * 0.16);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawVelvetPetal(x, y, size, rot, flip, colorA, colorB, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        const sy = 0.34 + 0.66 * Math.abs(Math.cos(flip));
+        ctx.scale(1, sy);
+        ctx.globalAlpha = alpha;
+
+        const g = ctx.createLinearGradient(-size, -size, size, size);
+        g.addColorStop(0, colorA);
+        g.addColorStop(1, colorB);
+
+        ctx.beginPath();
+        ctx.moveTo(0, -size);
+        ctx.bezierCurveTo(size * 0.92, -size * 0.72, size * 0.96, size * 0.48, 0, size);
+        ctx.bezierCurveTo(-size * 0.96, size * 0.48, -size * 0.92, -size * 0.72, 0, -size);
+        ctx.closePath();
+        ctx.fillStyle = g;
+        ctx.fill();
+
+        // Delicate specular petal sheen
+        ctx.strokeStyle = 'rgba(255, 226, 232, 0.25)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawVolumetricRays(nowSec) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        const rays = [
+          { x: -W * 0.08, w: W * 0.26, ang: 0.42, phase: 0.0, op: 0.068 },
+          { x: W * 0.14,  w: W * 0.20, ang: 0.46, phase: 1.8, op: 0.052 },
+          { x: W * 0.36,  w: W * 0.18, ang: 0.50, phase: 3.4, op: 0.036 }
+        ];
+
+        const rayLen = Math.hypot(W, H) * 1.18;
+        rays.forEach((ray) => {
+          const breathe = 0.75 + 0.25 * Math.sin(nowSec * 0.42 + ray.phase);
+          const drift = Math.sin(nowSec * 0.24 + ray.phase) * 26;
+          ctx.save();
+          ctx.translate(ray.x + drift, -H * 0.16);
+          ctx.rotate(-ray.ang);
+
+          const g = ctx.createLinearGradient(0, 0, 0, rayLen);
+          g.addColorStop(0, `rgba(250, 218, 152, ${(ray.op * breathe * 1.25).toFixed(4)})`);
+          g.addColorStop(0.45, `rgba(232, 184, 114, ${(ray.op * breathe * 0.55).toFixed(4)})`);
+          g.addColorStop(1, 'rgba(232, 184, 114, 0)');
+
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(-ray.w * 0.32, 0);
+          ctx.lineTo(ray.w * 0.32, 0);
+          ctx.lineTo(ray.w * 1.15, rayLen);
+          ctx.lineTo(-ray.w * 1.15, rayLen);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      function drawBouquetHalo(nowSec, assemblyRatio, revealFade) {
+        if (assemblyRatio <= 0.02) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        const pulse = 0.88 + 0.12 * Math.sin(nowSec * 2.15);
+        const hoverBoost = hoverBouquet && stage === 1 ? 1.15 : 1.0;
+        const radius = (230 + pulse * 26) * bScale * hoverBoost;
+        const strength = assemblyRatio * (1 - revealFade * 0.48);
+
+        const g = ctx.createRadialGradient(cx, cy - 22 * bScale, 12 * bScale, cx, cy - 22 * bScale, radius);
+        g.addColorStop(0, `rgba(252, 214, 146, ${(0.24 * strength * pulse).toFixed(4)})`);
+        g.addColorStop(0.42, `rgba(222, 92, 134, ${(0.13 * strength * pulse).toFixed(4)})`);
+        g.addColorStop(0.75, `rgba(164, 54, 96, ${(0.05 * strength).toFixed(4)})`);
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 22 * bScale, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle pulsing golden halo ring once assembled to gently invite touch
+        if (stage === 1 && assemblyRatio > 0.88) {
+          const ringAlpha = (assemblyRatio - 0.88) / 0.12;
+          const ringPhase = (nowSec * 0.48) % 1;
+          const ringR = (145 + ringPhase * 92) * bScale;
+          const fade = Math.sin(ringPhase * Math.PI) * 0.20 * ringAlpha;
+          ctx.strokeStyle = `rgba(248, 214, 148, ${fade.toFixed(4)})`;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy - 18 * bScale, ringR * 0.92, ringR * 1.14, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // RESIZE & HIGH-DPI SCALING
+      // =========================================================================
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+
+        cx = W * 0.5;
+        cy = H * 0.51;
+
+        // Mobile-first vertical fit + generous desktop presence
+        const scaleW = (W * 0.82) / 290;
+        const scaleH = (H * 0.78) / 485;
+        bScale = Math.min(scaleW, scaleH, 1.48);
+
+        initAtmosphere();
+      }
+
+      window.addEventListener('resize', resize, { passive: true });
+
+      // =========================================================================
+      // MAIN 60FPS ANIMATION LOOP
+      // =========================================================================
+      let lastTime = performance.now();
+      let heartSpawnTimer = 0;
+
+      function render(now) {
+        requestAnimationFrame(render);
+
+        const dt = Math.min((now - lastTime) * 0.001, 0.05);
+        lastTime = now;
+        const elapsed = (now - stageStartTime) * 0.001;
+        const revealElapsed = stage === 2 ? (now - revealTime) * 0.001 : 0;
+
+        if (!assembled && elapsed >= 2.75) {
+          assembled = true;
+        }
+
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        // 1. Deep Royal Obsidian-Velvet Backdrop
+        const bgGrad = ctx.createRadialGradient(cx, cy * 0.94, 10, cx, cy, Math.max(W, H) * 0.85);
+        bgGrad.addColorStop(0, '#160718');
+        bgGrad.addColorStop(0.46, '#0D0410');
+        bgGrad.addColorStop(1, '#060309');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Subtle Diagonal Volumetric Champagne-Gold Light Rays (Top-Left)
+        drawVolumetricRays(elapsed);
+
+        // 3. Gentle Floating Gold-Dust Bokeh
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < bokehList.length; i++) {
+          const b = bokehList[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (b.y < -b.r * 2) { b.y = H + b.r * 2; b.x = Math.random() * W; }
+          if (b.x > W + b.r * 2) b.x = -b.r * 2;
+          if (b.x < -b.r * 2) b.x = W + b.r * 2;
+
+          const tw = 0.62 + 0.38 * Math.sin(elapsed * b.speed + b.phase);
+          ctx.globalAlpha = b.alpha * tw;
+          const spr = b.rose ? spriteRoseBokeh : spriteGoldBokeh;
+          ctx.drawImage(spr, b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+        }
+        ctx.restore();
+
+        // 4. Luminous Drifting Ambient Rose Petals
+        for (let i = 0; i < ambientPetals.length; i++) {
+          const p = ambientPetals[i];
+          p.x += (p.vx + Math.sin(elapsed * 0.9 + p.swayPhase) * 14) * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vRot * dt;
+          p.flip += p.vFlip * dt;
+          if (p.y > H + 40 || p.x > W + 90) {
+            ambientPetals[i] = createDriftingPetal(false);
+          }
+          drawVelvetPetal(p.x, p.y, p.size, p.rot, p.flip, p.colorA, p.colorB, p.alpha);
+        }
+
+        // 5. Golden Halo Behind Bouquet
+        const assemblyRatio = clamp((elapsed - 0.8) / 1.9, 0, 1);
+        const revealProgress = stage === 2 ? easeOutCubic(clamp(revealElapsed / 1.35, 0, 1)) : 0;
+        drawBouquetHalo(elapsed, assemblyRatio, revealProgress);
+
+        // 6. THE ROYAL DIAMOND-MOSAIC BOUQUET
+        const breatheY = assembled || stage === 2 ? Math.sin(elapsed * 1.45) * 4.5 * bScale : 0;
+        const breatheS = assembled && stage === 1 ? 1 + Math.sin(elapsed * 1.45 - 0.5) * 0.011 : 1;
+        const curScale = bScale * breatheS;
+
+        // Periodic diagonal champagne shimmer wave sweeping across facets
+        const shimmerCycle = ((elapsed - 2.6) % 4.2) / 4.2;
+        const shimmerPos = shimmerCycle * 2.8 - 1.4; // sweeps from -1.4 to +1.4
+
+        for (let i = 0; i < facets.length; i++) {
+          const f = facets[i];
+          let x, y, rot, alpha, flash = 0;
+
+          if (stage === 1) {
+            if (elapsed < f.tStart) continue;
+            const rawP = clamp((elapsed - f.tStart) / f.dur, 0, 1);
+            if (rawP < 1) {
+              const ep = easeOutBack(rawP);
+              x = cx + lerp(f.sx, f.tx, ep) * curScale;
+              y = cy + breatheY + lerp(f.sy, f.ty, ep) * curScale;
+              rot = lerp(f.sRot, f.rot, easeOutCubic(rawP));
+              alpha = clamp(rawP * 1.85, 0, 1);
+              if (rawP > 0.88 && !f.snapped) {
+                f.snapped = true;
+                f.snapFlash = 1.0;
+              }
+            } else {
+              if (!f.snapped) {
+                f.snapped = true;
+                f.snapFlash = 1.0;
+              }
+              x = cx + f.tx * curScale;
+              y = cy + breatheY + f.ty * curScale;
+              rot = f.rot;
+              alpha = 1;
+            }
+
+            if (f.snapFlash > 0) {
+              f.snapFlash = Math.max(0, f.snapFlash - dt * 3.6);
+              flash = Math.max(flash, f.snapFlash * 0.92);
+            }
+
+            // Diagonal champagne sheen wave once assembled
+            if (assembled) {
+              const distShimmer = Math.abs(f.shimmerOffset - shimmerPos);
+              if (distShimmer < 0.22 && f.spec > 0.35) {
+                flash = Math.max(flash, (1 - distShimmer / 0.22) * f.spec * 0.72);
+              }
+              if (f.isDew) {
+                const dewTwinkle = Math.max(0, Math.sin(elapsed * 2.6 + f.twinklePhase));
+                flash = Math.max(flash, dewTwinkle * dewTwinkle * 0.95);
+              }
+            }
+          } else {
+            // Stage 2: Bouquet gracefully parts & softens into an atmospheric royal floral backdrop
+            const bx = lerp(f.tx, f.px, revealProgress);
+            const by = lerp(f.ty, f.py, revealProgress);
+            x = cx + bx * curScale;
+            y = cy + breatheY * 0.7 + by * curScale;
+            rot = f.rot + revealProgress * (f.tx < 0 ? -0.18 : 0.18);
+            alpha = lerp(1, 0.23, revealProgress);
+
+            if (f.isDew) {
+              const dewTwinkle = Math.max(0, Math.sin(elapsed * 2.1 + f.twinklePhase));
+              flash = dewTwinkle * dewTwinkle * 0.55;
+            }
+          }
+
+          drawDiamondFacet(
+            x, y,
+            f.rx * curScale,
+            f.ry * curScale,
+            rot,
+            f.baseColor,
+            f.litColor,
+            f.strokeColor,
+            alpha,
+            flash
+          );
+        }
+
+        // 7. Radial Golden Light Burst & Shockwaves
+        if (shockwaves.length > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          for (let i = shockwaves.length - 1; i >= 0; i--) {
+            const sw = shockwaves[i];
+            sw.life += dt;
+            if (sw.life >= sw.maxLife) {
+              shockwaves.splice(i, 1);
+              continue;
+            }
+            const t = sw.life / sw.maxLife;
+            const r = lerp(sw.r, sw.maxR, easeOutCubic(t));
+            const fade = Math.pow(1 - t, 1.8);
+
+            if (sw.flash) {
+              const coreR = r * 0.72;
+              const fg = ctx.createRadialGradient(sw.x, sw.y, 0, sw.x, sw.y, coreR);
+              fg.addColorStop(0, `rgba(255, 245, 218, ${(0.52 * fade).toFixed(4)})`);
+              fg.addColorStop(0.35, `rgba(248, 202, 128, ${(0.24 * fade).toFixed(4)})`);
+              fg.addColorStop(0.7, `rgba(222, 82, 124, ${(0.10 * fade).toFixed(4)})`);
+              fg.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = fg;
+              ctx.beginPath();
+              ctx.arc(sw.x, sw.y, coreR, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.strokeStyle = `rgba(${sw.color}, ${(0.62 * fade).toFixed(4)})`;
+            ctx.lineWidth = sw.width * (1 - t * 0.6);
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 8. Swirling Stage 2 Burst Velvet Petals
+        for (let i = burstPetals.length - 1; i >= 0; i--) {
+          const p = burstPetals[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            burstPetals.splice(i, 1);
+            continue;
+          }
+          const t = p.life / p.maxLife;
+          // Graceful vortex swirl + air drag + gentle descent
+          const drag = Math.pow(0.28, dt);
+          const ox = p.vx;
+          const oy = p.vy;
+          const angStep = p.swirl * dt * (1 - t * 0.6);
+          const ca = Math.cos(angStep);
+          const sa = Math.sin(angStep);
+          p.vx = (ox * ca - oy * sa) * drag;
+          p.vy = (ox * sa + oy * ca) * drag + 36 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vRot * dt;
+          p.flip += p.vFlip * dt;
+
+          const alpha = t < 0.12 ? t / 0.12 : Math.pow(1 - (t - 0.12) / 0.88, 1.3);
+          drawVelvetPetal(p.x, p.y, p.size, p.rot, p.flip, p.colorA, p.colorB, alpha * 0.9);
+        }
+
+        // 9. Continuous Stage 2 Mini-Heart Aura Spawner
+        if (stage === 2 && revealElapsed > 0.35) {
+          heartSpawnTimer += dt;
+          const spawnInterval = W < 600 ? 0.22 : 0.16;
+          if (heartSpawnTimer >= spawnInterval) {
+            heartSpawnTimer = 0;
+            // Spawn around Dr. Omnia, the Luxury Coat, and the Large Royal Heart
+            const isDesktop = W >= 768;
+            const spreadX = isDesktop ? Math.min(W * 0.44, 460) : Math.min(W * 0.44, 185);
+            const spreadY = isDesktop ? Math.min(H * 0.24, 150) : Math.min(H * 0.26, 200);
+            const hx = cx + (Math.random() - 0.5) * spreadX * 2;
+            const hy = cy + (Math.random() - 0.32) * spreadY * 1.5;
+            spawnMiniHeart(hx, hy, false);
+          }
+        }
+
+        // 10. Render Glowing Mini-Hearts (Aura + Tap Bursts)
+        if (miniHearts.length > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          for (let i = miniHearts.length - 1; i >= 0; i--) {
+            const h = miniHearts[i];
+            h.life += dt;
+            if (h.life >= h.maxLife) {
+              miniHearts.splice(i, 1);
+              continue;
+            }
+            const t = h.life / h.maxLife;
+            if (h.burst) {
+              const drag = Math.pow(0.18, dt);
+              h.vx *= drag;
+              h.vy = h.vy * drag - 26 * dt;
+              h.x += h.vx * dt + Math.sin(h.life * 3.0 + h.swayPhase) * 14 * dt;
+              h.y += h.vy * dt;
+            } else {
+              h.x += (h.vx + Math.sin(h.life * 2.1 + h.swayPhase) * h.swayAmp) * dt;
+              h.y += h.vy * dt;
+            }
+
+            const fadeIn = clamp(t / 0.16, 0, 1);
+            const fadeOut = clamp((1 - t) / 0.38, 0, 1);
+            const alpha = fadeIn * fadeOut * (h.burst ? 0.96 : 0.78);
+            const scale = (h.burst ? (0.72 + 0.42 * easeOutCubic(Math.min(1, t * 2.5))) : (0.76 + 0.32 * Math.sin(t * Math.PI)));
+            const drawSize = h.size * scale * 1.65;
+
+            ctx.save();
+            ctx.translate(h.x, h.y);
+            ctx.rotate(h.rot + Math.sin(h.life * 2.2 + h.swayPhase) * 0.14);
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(heartSprites[h.spriteIdx], -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // 11. Golden & Rose Stardust Sparkles
+        if (sparkles.length > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          for (let i = sparkles.length - 1; i >= 0; i--) {
+            const s = sparkles[i];
+            s.life += dt;
+            if (s.life >= s.maxLife) {
+              sparkles.splice(i, 1);
+              continue;
+            }
+            const t = s.life / s.maxLife;
+            const drag = Math.pow(0.16, dt);
+            s.vx *= drag;
+            s.vy = s.vy * drag + 14 * dt;
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+
+            const tw = 0.55 + 0.45 * Math.sin(s.life * 16 + s.twinkle);
+            const alpha = (1 - t) * tw;
+            const r = s.size * (1.2 - t * 0.5);
+
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(s.gold ? spriteSparkle : spriteRoseBokeh, s.x - r * 2.2, s.y - r * 2.2, r * 4.4, r * 4.4);
+          }
+          ctx.restore();
+        }
+      }
+
+      // Instantaneous launch — zero preloader
+      buildBouquetFacets();
+      resize();
+      stageStartTime = performance.now();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
